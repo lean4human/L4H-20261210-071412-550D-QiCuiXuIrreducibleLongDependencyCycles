@@ -24,6 +24,30 @@
           "value": "若每种较长环长都有不可约实例，就说明违反 (W2) 的依赖环可以与不可约性判据的其他假设同时成立。"
         }
       },
+      "review": {
+        "boundary_cases": "Length three is included. The dimensions allow n = 2, the cycle wraps around, and degenerate 2-edges are permitted in the graph but excluded as dependency vertices.",
+        "correspondence": {
+          "conclusion": "A simple directed cycle of the chosen length exists and the least real bilinear SOS length of the associated form equals the total number of edges.",
+          "correspondence": "Finite sets encode cells and pairs of halves. An injective cyclic index encodes the directed cycle. Curried real linear maps encode arbitrary bilinear summands. Attainment and a universal lower bound encode minimum length.",
+          "definitions": "Use §1, equation (1) for real bilinear SOS length, §2.1 and equation (2) for the form and simplicity, and §2.2, Definitions 1–4, with the cross-cell convention supported by §8.",
+          "hypotheses": "For each length, the witness has m ≥ n ≥ 2, a nonempty one-edge set, simplicity, W1, W2′, W3, and no complementary pair. Only W2 acyclicity is relaxed among the weak criterion conditions.",
+          "reviewer": "site-review-8JiihEhLp1DJOJaUwBuddcQIwNVLrgMyO7wCao9lq5Q",
+          "scope": "The original asks for coexistence. The frozen general-graph formulation strengthens it to every k ≥ 3 and excludes complementary pairs. Limited witnesses and other dependency patterns have separate scope.",
+          "source_statement": "The longer-cycle existence question is in §9, Open Problem 2, p. 32, and is also identified as open in the introduction on p. 5."
+        },
+        "dependencies": "The target imports Mathlib for finite sets, cyclic indexing, real scalars and linear maps. The existing answer is cited separately at the pinned TrureTuring declaration.",
+        "domains": "The finite row and column sets represent [m] and [n] by reindexing with Fin. Edges are finite cell sets and two-half pairs. SOS variables and coefficients range over the reals.",
+        "evidence": {
+          "audit_sha256": "096dd27e3b80b5e0037c9def24b13ba9ec90a459e2b4e53377455e04e7eb6750",
+          "owner_pull_request": 1,
+          "proposal_sha256": "f9c2ad8326fcb6fde357e402f66d361e483f97216e18073e313ece59de3445fe"
+        },
+        "nonvacuity": "The witness includes at least one 1-edge and at least k distinct nondegenerate 2-edges. The SOS definition requires an attained representation and imposes a lower bound on every competing length.",
+        "preparer": "site-publication-322b3ae2ecf055c0804cad4d888017bfcbb6d2f5",
+        "reviewer": "site-review-8JiihEhLp1DJOJaUwBuddcQIwNVLrgMyO7wCao9lq5Q",
+        "source_sha256": "7be0b90aa6ae9693758f454c75d67bfab1b66742d663b6536ad175b10987db60",
+        "target_digest": "a1ad91b27e697727370bca6397f7a8d9e064db95860f76a49272bf2890a932e3"
+      },
       "source": {
         "authors": [
           "Liqun Qi",
@@ -36,7 +60,7 @@
         "revision": "322b3ae2ecf055c0804cad4d888017bfcbb6d2f5",
         "sha256": "7be0b90aa6ae9693758f454c75d67bfab1b66742d663b6536ad175b10987db60"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "a1ad91b27e697727370bca6397f7a8d9e064db95860f76a49272bf2890a932e3"
     }
   }
