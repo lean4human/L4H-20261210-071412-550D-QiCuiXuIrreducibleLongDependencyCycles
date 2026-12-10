@@ -9,5 +9,35 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261210-071412-550D-QiCuiXuIrreducibleLongDependencyCycles",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "For every integer $k\\ge 3$, does there exist an $m\\times n$ augmented bipartite graph $G=(S,T,E_1\\cup E_2)$, with $m\\ge n\\ge 2$ and $E_1\\ne\\varnothing$, that satisfies simplicity (S) and conditions (W1), (W2′) and (W3), has no complementary pair of 2-edges, and contains a directed cycle of length $k$ in its dependency graph, such that the associated doubly simple biquadratic form $P_G$ is irreducible?\n\nFor a nondegenerate 2-edge $e=((i,j),(u,v))$, meaning $i\\ne u$ and $j\\ne v$, its opposite cells are $(i,v)$ and $(u,j)$. Two nondegenerate 2-edges are complementary if the halves of one are exactly the opposite cells of the other. The dependency graph has the nondegenerate 2-edges as vertices. For distinct vertices $e$ and $f$, it has an arc $e\\to f$ if both opposite cells of $e$ are occupied and one is a half of $f$. A directed cycle of length $k$ consists of $k$ distinct vertices with an arc from each vertex to the next, including the arc from the last back to the first.\n\nFor $x\\in\\mathbb R^m$ and $y\\in\\mathbb R^n$, define\n$$\nP_G(x,y)=\\sum_{(i,j)\\in E_1}(x_i y_j)^2+\n\\sum_{((i,j),(u,v))\\in E_2}(x_i y_j+x_u y_v)^2.\n$$\nIrreducibility means $\\operatorname{SOS}(P_G)=|E_1|+|E_2|$. Here $\\operatorname{SOS}(P_G)$ is the minimum number of squares in a representation of $P_G$ by arbitrary real bilinear forms, with equality for all $x$ and $y$.\n\nThe dimensions may depend on $k$. This formulation concerns general augmented bipartite graphs. The limited variant additionally requires $|E_1|=z(m,n)$. Here $z(m,n)$ is the maximum size of a $C_4$-free 1-edge set on the grid.",
+          "title": "Qi–Cui–Xu Open Problem 2 on long dependency cycles and irreducibility",
+          "value": "The existence of irreducible examples at every longer cycle length would show that a cycle forbidden by (W2) can coexist with the other hypotheses of the irreducibility criterion."
+        },
+        "zh": {
+          "statement": "对每个整数 $k\\ge 3$，是否存在一个 $m\\times n$ 增广二分图 $G=(S,T,E_1\\cup E_2)$，其中 $m\\ge n\\ge 2$ 且 $E_1\\ne\\varnothing$，满足简单性 (S) 和条件 (W1)、(W2′)、(W3)，没有互补的 2-边对，依赖图含有长度为 $k$ 的有向环，并且对应的双简单双二次型 $P_G$ 不可约？\n\n对非退化 2-边 $e=((i,j),(u,v))$，即 $i\\ne u$ 且 $j\\ne v$ 的 2-边，其对角格为 $(i,v)$ 和 $(u,j)$。若一条非退化 2-边的两个半边恰好是另一条非退化 2-边的两个对角格，则它们互补。依赖图以非退化 2-边为顶点。对不同的顶点 $e$ 和 $f$，若 $e$ 的两个对角格都被占用，且其中一个是 $f$ 的半边，就有弧 $e\\to f$。长度为 $k$ 的有向环由 $k$ 个互异顶点组成，每个顶点到下一个顶点均有弧，最后一个顶点也有弧指向第一个。\n\n对 $x\\in\\mathbb R^m$ 和 $y\\in\\mathbb R^n$，定义\n$$\nP_G(x,y)=\\sum_{(i,j)\\in E_1}(x_i y_j)^2+\n\\sum_{((i,j),(u,v))\\in E_2}(x_i y_j+x_u y_v)^2.\n$$\n不可约指 $\\operatorname{SOS}(P_G)=|E_1|+|E_2|$。这里 $\\operatorname{SOS}(P_G)$ 是用任意实双线性型的平方和表示 $P_G$ 所需的最少项数，表示等式对所有 $x$ 和 $y$ 成立。\n\n维数可随 $k$ 变化。此处考虑一般增广二分图。受限版本还要求 $|E_1|=z(m,n)$。 这里 $z(m,n)$ 是同一网格中不含 $C_4$ 的 1-边集的最大大小。",
+          "title": "Qi–Cui–Xu 开放问题 2 中的长依赖环与不可约性",
+          "value": "若每种较长环长都有不可约实例，就说明违反 (W2) 的依赖环可以与不可约性判据的其他假设同时成立。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Liqun Qi",
+          "Chunfeng Cui",
+          "Yi Xu"
+        ],
+        "locator": "§9, Open Problem 2, “Further weakening of W2”, printed and PDF p. 32.",
+        "path": "README.md",
+        "prior_credit": "Liqun Qi, Chunfeng Cui and Yi Xu posed the longer-cycle question in §9. The TrureTuring formalization at the cited revision proves the positive existence claim for every length at least three in general augmented bipartite graphs.",
+        "revision": "322b3ae2ecf055c0804cad4d888017bfcbb6d2f5",
+        "sha256": "7be0b90aa6ae9693758f454c75d67bfab1b66742d663b6536ad175b10987db60"
+      },
+      "state": "preparing",
+      "target_digest": "a1ad91b27e697727370bca6397f7a8d9e064db95860f76a49272bf2890a932e3"
+    }
+  }
 }
