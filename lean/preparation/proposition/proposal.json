@@ -1,0 +1,137 @@
+{
+  "clauses": [
+    {
+      "excerpt": "For every integer $k\\ge 3$, does there exist an $m\\times n$ augmented bipartite graph $G=(S,T,E_1\\cup E_2)$, with $m\\ge n\\ge 2$ and $E_1\\ne\\varnothing$, that satisfies simplicity (S) and conditions (W1), (W2′) and (W3), has no complementary pair of 2-edges, and contains a directed cycle of length $k$ in its dependency graph, such that the associated doubly simple biquadratic form $P_G$ is irreducible?",
+      "id": "graph-existence",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ k : ℕ, 3 ≤ k →\n    ∃ (m n : ℕ) (G : Configuration m n),\n      2 ≤ n ∧ n ≤ m ∧ G.1.Nonempty ∧ simplicity G ∧ W1 G ∧ W2prime G ∧ W3 G ∧\n      (∀ e ∈ G.2, ∀ f ∈ G.2, ¬ complementary e f) ∧\n      hasDependencyCycle G k ∧ irreducible G",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The row and column vertex sets are $S=[m]$ and $T=[n]$. A 1-edge is a cell in $S\\times T$. A 2-edge has two distinct cells as its halves. A cell is occupied if it is a 1-edge or the half of a 2-edge.\n\n- (S) The halves of any 2-edge are disjoint from $E_1$ and from the halves of every other 2-edge.",
+      "id": "edge-types-simplicity-and-occupancy",
+      "lean_fragment": "private abbrev Cell (m n : ℕ) := Fin m × Fin n\nprivate abbrev TwoEdge (m n : ℕ) := Cell m n × Cell m n\n\nprivate abbrev Configuration (m n : ℕ) := Finset (Cell m n) × Finset (TwoEdge m n)\n\nprivate def halves {m n : ℕ} (e : TwoEdge m n) : Finset (Cell m n) := {e.1, e.2}\nprivate def opposite {m n : ℕ} (e : TwoEdge m n) : Finset (Cell m n) :=\n  {(e.1.1, e.2.2), (e.2.1, e.1.2)}\nprivate def nondegenerate {m n : ℕ} (e : TwoEdge m n) : Prop :=\n  e.1.1 ≠ e.2.1 ∧ e.1.2 ≠ e.2.2\nprivate def occupied {m n : ℕ} (G : Configuration m n) (c : Cell m n) : Prop :=\n  c ∈ G.1 ∨ ∃ e ∈ G.2, c ∈ halves e\n\nprivate def simplicity {m n : ℕ} (G : Configuration m n) : Prop :=\n  (∀ e ∈ G.2, e.1 ≠ e.2 ∧ Disjoint (halves e) G.1) ∧\n    ∀ e ∈ G.2, ∀ f ∈ G.2, e ≠ f → Disjoint (halves e) (halves f)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "- (W1) The bipartite graph on $E_1$ contains no 4-cycle.",
+      "id": "one-edge-four-cycle",
+      "lean_fragment": "private def W1 {m n : ℕ} (G : Configuration m n) : Prop :=\n  ∀ i k : Fin m, ∀ j l : Fin n, i ≠ k → j ≠ l →\n    ¬ ((i,j) ∈ G.1 ∧ (i,l) ∈ G.1 ∧ (k,j) ∈ G.1 ∧ (k,l) ∈ G.1)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "- (W2′) The opposite cells of a nondegenerate 2-edge cannot both belong to $E_1$.",
+      "id": "local-W2-prime",
+      "lean_fragment": "private def W2prime {m n : ℕ} (G : Configuration m n) : Prop :=\n  ∀ e ∈ G.2, nondegenerate e → ¬ ∀ c ∈ opposite e, c ∈ G.1",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For a nondegenerate 2-edge $e=((i,j),(u,v))$, meaning $i\\ne u$ and $j\\ne v$, its opposite cells are $(i,v)$ and $(u,j)$. Two nondegenerate 2-edges are complementary if the halves of one are exactly the opposite cells of the other. The dependency graph has the nondegenerate 2-edges as vertices. For distinct vertices $e$ and $f$, it has an arc $e\\to f$ if both opposite cells of $e$ are occupied and one is a half of $f$. A directed cycle of length $k$ consists of $k$ distinct vertices with an arc from each vertex to the next, including the arc from the last back to the first.",
+      "id": "complementary-pairs",
+      "lean_fragment": "private def complementary {m n : ℕ} (e f : TwoEdge m n) : Prop :=\n  nondegenerate e ∧ nondegenerate f ∧ halves f = opposite e\n\nprivate def dependency {m n : ℕ} (G : Configuration m n) (e f : TwoEdge m n) : Prop :=\n  e ∈ G.2 ∧ f ∈ G.2 ∧ nondegenerate e ∧ nondegenerate f ∧ e ≠ f ∧\n    (∀ c ∈ opposite e, occupied G c) ∧ ∃ c ∈ halves f, c ∈ opposite e",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For a nondegenerate 2-edge $e=((i,j),(u,v))$, meaning $i\\ne u$ and $j\\ne v$, its opposite cells are $(i,v)$ and $(u,j)$. Two nondegenerate 2-edges are complementary if the halves of one are exactly the opposite cells of the other. The dependency graph has the nondegenerate 2-edges as vertices. For distinct vertices $e$ and $f$, it has an arc $e\\to f$ if both opposite cells of $e$ are occupied and one is a half of $f$. A directed cycle of length $k$ consists of $k$ distinct vertices with an arc from each vertex to the next, including the arc from the last back to the first.",
+      "id": "directed-dependency",
+      "lean_fragment": "private def dependency {m n : ℕ} (G : Configuration m n) (e f : TwoEdge m n) : Prop :=\n  e ∈ G.2 ∧ f ∈ G.2 ∧ nondegenerate e ∧ nondegenerate f ∧ e ≠ f ∧\n    (∀ c ∈ opposite e, occupied G c) ∧ ∃ c ∈ halves f, c ∈ opposite e",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For a nondegenerate 2-edge $e=((i,j),(u,v))$, meaning $i\\ne u$ and $j\\ne v$, its opposite cells are $(i,v)$ and $(u,j)$. Two nondegenerate 2-edges are complementary if the halves of one are exactly the opposite cells of the other. The dependency graph has the nondegenerate 2-edges as vertices. For distinct vertices $e$ and $f$, it has an arc $e\\to f$ if both opposite cells of $e$ are occupied and one is a half of $f$. A directed cycle of length $k$ consists of $k$ distinct vertices with an arc from each vertex to the next, including the arc from the last back to the first.",
+      "id": "cycle-closure",
+      "lean_fragment": "private noncomputable def next {k : ℕ} (i : Fin k) : Fin k :=\n  finRotate k i\n\nprivate def hasDependencyCycle {m n : ℕ} (G : Configuration m n) (k : ℕ) : Prop :=\n  2 ≤ k ∧ ∃ e : Fin k → TwoEdge m n, Function.Injective e ∧\n    ∀ i : Fin k, dependency G (e i) (e (next i))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "- (W3) For each vertex-disjoint pair of edges $e,f$ with at least one 2-edge, at least one cell of $(R(e)\\times C(f))\\cup(R(f)\\times C(e))$ is unoccupied. Here $R(e)$ and $C(e)$ are the rows and columns incident to $e$.",
+      "id": "cross-cell-W3",
+      "lean_fragment": "private def vertexDisjoint {m n : ℕ} (A B : Finset (Cell m n)) : Prop :=\n  Disjoint (A.image Prod.fst) (B.image Prod.fst) ∧\n    Disjoint (A.image Prod.snd) (B.image Prod.snd)\n\nprivate def oppositeBetween {m n : ℕ} (A B : Finset (Cell m n)) : Finset (Cell m n) :=\n  (A.image Prod.fst).product (B.image Prod.snd) ∪\n    (B.image Prod.fst).product (A.image Prod.snd)\n\nprivate def W3 {m n : ℕ} (G : Configuration m n) : Prop :=\n  (∀ c ∈ G.1, ∀ e ∈ G.2, vertexDisjoint {c} (halves e) →\n    ∃ q ∈ oppositeBetween {c} (halves e), ¬ occupied G q) ∧\n  (∀ e ∈ G.2, ∀ f ∈ G.2, e ≠ f → vertexDisjoint (halves e) (halves f) →\n    ∃ q ∈ oppositeBetween (halves e) (halves f), ¬ occupied G q)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For $x\\in\\mathbb R^m$ and $y\\in\\mathbb R^n$, define\n$$\nP_G(x,y)=\\sum_{(i,j)\\in E_1}(x_i y_j)^2+\n\\sum_{((i,j),(u,v))\\in E_2}(x_i y_j+x_u y_v)^2.\n$$",
+      "id": "associated-form",
+      "lean_fragment": "private noncomputable def form {m n : ℕ} (G : Configuration m n) (x : Fin m → ℝ) (y : Fin n → ℝ) : ℝ :=\n  (∑ c ∈ G.1, (x c.1 * y c.2)^2) +\n    ∑ e ∈ G.2, (x e.1.1 * y e.1.2 + x e.2.1 * y e.2.2)^2",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Irreducibility means $\\operatorname{SOS}(P_G)=|E_1|+|E_2|$. Here $\\operatorname{SOS}(P_G)$ is the minimum number of squares in a representation of $P_G$ by arbitrary real bilinear forms, with equality for all $x$ and $y$.",
+      "id": "minimum-real-bilinear-SOS",
+      "lean_fragment": "private def displayedLength {m n : ℕ} (G : Configuration m n) : ℕ := G.1.card + G.2.card\n\nprivate noncomputable def form {m n : ℕ} (G : Configuration m n) (x : Fin m → ℝ) (y : Fin n → ℝ) : ℝ :=\n  (∑ c ∈ G.1, (x c.1 * y c.2)^2) +\n    ∑ e ∈ G.2, (x e.1.1 * y e.1.2 + x e.2.1 * y e.2.2)^2\n\nprivate def hasSOS {m n : ℕ} (P : (Fin m → ℝ) → (Fin n → ℝ) → ℝ) (r : ℕ) : Prop :=\n  ∃ f : Fin r → ((Fin m → ℝ) →ₗ[ℝ] (Fin n → ℝ) →ₗ[ℝ] ℝ),\n    ∀ (x : Fin m → ℝ) (y : Fin n → ℝ), P x y = ∑ a : Fin r, (f a x y)^2\n\nprivate def irreducible {m n : ℕ} (G : Configuration m n) : Prop :=\n  hasSOS (form G) (displayedLength G) ∧\n    ∀ r : ℕ, hasSOS (form G) r → displayedLength G ≤ r",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The dimensions may depend on $k$. This formulation concerns general augmented bipartite graphs. The limited variant additionally requires $|E_1|=z(m,n)$. Here $z(m,n)$ is the maximum size of a $C_4$-free 1-edge set on the grid.",
+      "id": "general-and-limited-scope",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ k : ℕ, 3 ≤ k →\n    ∃ (m n : ℕ) (G : Configuration m n),\n      2 ≤ n ∧ n ≤ m ∧ G.1.Nonempty ∧ simplicity G ∧ W1 G ∧ W2prime G ∧ W3 G ∧\n      (∀ e ∈ G.2, ∀ f ∈ G.2, ¬ complementary e f) ∧\n      hasDependencyCycle G k ∧ irreducible G",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-322b3ae2ecf055c0804cad4d888017bfcbb6d2f5",
+  "reading": {
+    "en": {
+      "contribution": "The frozen proposition makes the existence question precise for every integer length at least three in general augmented bipartite graphs. The size of the grid can vary with the length. TrureTuring provides a previously formalized positive answer for this formulation.",
+      "credit": "Liqun Qi, Chunfeng Cui and Yi Xu posed the longer-cycle question in arXiv:2607.07071v4, §9, Open Problem 2, p. 32. The positive result for all lengths is credited to the fixed TrureTuring declaration QiCuiXuLongCycles.result.",
+      "motivation": "Qi, Cui and Xu ask in §9 whether a dependency cycle longer than a complementary 2-cycle can coexist with irreducibility. Such examples show how far the acyclicity assumption of Theorem 7 can be relaxed in individual graphs.",
+      "statement": "For every integer $k\\ge 3$, does there exist an $m\\times n$ augmented bipartite graph $G=(S,T,E_1\\cup E_2)$, with $m\\ge n\\ge 2$ and $E_1\\ne\\varnothing$, that satisfies simplicity (S) and conditions (W1), (W2′) and (W3), has no complementary pair of 2-edges, and contains a directed cycle of length $k$ in its dependency graph, such that the associated doubly simple biquadratic form $P_G$ is irreducible?\n\nFor a nondegenerate 2-edge $e=((i,j),(u,v))$, meaning $i\\ne u$ and $j\\ne v$, its opposite cells are $(i,v)$ and $(u,j)$. Two nondegenerate 2-edges are complementary if the halves of one are exactly the opposite cells of the other. The dependency graph has the nondegenerate 2-edges as vertices. For distinct vertices $e$ and $f$, it has an arc $e\\to f$ if both opposite cells of $e$ are occupied and one is a half of $f$. A directed cycle of length $k$ consists of $k$ distinct vertices with an arc from each vertex to the next, including the arc from the last back to the first.\n\nFor $x\\in\\mathbb R^m$ and $y\\in\\mathbb R^n$, define\n$$\nP_G(x,y)=\\sum_{(i,j)\\in E_1}(x_i y_j)^2+\n\\sum_{((i,j),(u,v))\\in E_2}(x_i y_j+x_u y_v)^2.\n$$\nIrreducibility means $\\operatorname{SOS}(P_G)=|E_1|+|E_2|$. Here $\\operatorname{SOS}(P_G)$ is the minimum number of squares in a representation of $P_G$ by arbitrary real bilinear forms, with equality for all $x$ and $y$.\n\nThe dimensions may depend on $k$. This formulation concerns general augmented bipartite graphs. The limited variant additionally requires $|E_1|=z(m,n)$. Here $z(m,n)$ is the maximum size of a $C_4$-free 1-edge set on the grid.",
+      "title": "Qi–Cui–Xu Open Problem 2 on long dependency cycles and irreducibility"
+    },
+    "zh": {
+      "contribution": "冻结命题把存在性问题具体化为一般增广二分图上的逐环长命题，覆盖每个至少为三的整数环长，网格维数可随环长变化。TrureTuring 已对这一表述给出肯定的形式化解答。",
+      "credit": "Liqun Qi、Chunfeng Cui 和 Yi Xu 在 arXiv:2607.07071v4 第 9 节第 32 页开放问题 2 提出长环问题。逐环长的肯定解答归于固定提交中的 TrureTuring 声明 QiCuiXuLongCycles.result。",
+      "motivation": "Qi、Cui 和 Xu 在第 9 节提出，长于互补二环的依赖环能否与双简单双二次型的不可约性共存。这类实例说明定理 7 的无环假设在具体图上可以放宽到何种程度。",
+      "statement": "对每个整数 $k\\ge 3$，是否存在一个 $m\\times n$ 增广二分图 $G=(S,T,E_1\\cup E_2)$，其中 $m\\ge n\\ge 2$ 且 $E_1\\ne\\varnothing$，满足简单性 (S) 和条件 (W1)、(W2′)、(W3)，没有互补的 2-边对，依赖图含有长度为 $k$ 的有向环，并且对应的双简单双二次型 $P_G$ 不可约？\n\n对非退化 2-边 $e=((i,j),(u,v))$，即 $i\\ne u$ 且 $j\\ne v$ 的 2-边，其对角格为 $(i,v)$ 和 $(u,j)$。若一条非退化 2-边的两个半边恰好是另一条非退化 2-边的两个对角格，则它们互补。依赖图以非退化 2-边为顶点。对不同的顶点 $e$ 和 $f$，若 $e$ 的两个对角格都被占用，且其中一个是 $f$ 的半边，就有弧 $e\\to f$。长度为 $k$ 的有向环由 $k$ 个互异顶点组成，每个顶点到下一个顶点均有弧，最后一个顶点也有弧指向第一个。\n\n对 $x\\in\\mathbb R^m$ 和 $y\\in\\mathbb R^n$，定义\n$$\nP_G(x,y)=\\sum_{(i,j)\\in E_1}(x_i y_j)^2+\n\\sum_{((i,j),(u,v))\\in E_2}(x_i y_j+x_u y_v)^2.\n$$\n不可约指 $\\operatorname{SOS}(P_G)=|E_1|+|E_2|$。这里 $\\operatorname{SOS}(P_G)$ 是用任意实双线性型的平方和表示 $P_G$ 所需的最少项数，表示等式对所有 $x$ 和 $y$ 成立。\n\n维数可随 $k$ 变化。此处考虑一般增广二分图。受限版本还要求 $|E_1|=z(m,n)$。 这里 $z(m,n)$ 是同一网格中不含 $C_4$ 的 1-边集的最大大小。",
+      "title": "Qi–Cui–Xu 开放问题 2 中的长依赖环与不可约性"
+    }
+  },
+  "repository": "lean4human/L4H-20261210-071412-550D-QiCuiXuIrreducibleLongDependencyCycles",
+  "review_scope": {
+    "boundary_cases": "Length three is included. The dimensions allow n = 2, the cycle wraps around, and degenerate 2-edges are permitted in the graph but excluded as dependency vertices.",
+    "correspondence": {
+      "conclusion": "A simple directed cycle of the chosen length exists and the least real bilinear SOS length of the associated form equals the total number of edges.",
+      "correspondence": "Finite sets encode cells and pairs of halves. An injective cyclic index encodes the directed cycle. Curried real linear maps encode arbitrary bilinear summands. Attainment and a universal lower bound encode minimum length.",
+      "definitions": "Use §1, equation (1) for real bilinear SOS length, §2.1 and equation (2) for the form and simplicity, and §2.2, Definitions 1–4, with the cross-cell convention supported by §8.",
+      "hypotheses": "For each length, the witness has m ≥ n ≥ 2, a nonempty one-edge set, simplicity, W1, W2′, W3, and no complementary pair. Only W2 acyclicity is relaxed among the weak criterion conditions.",
+      "reviewer": "site-review-8JiihEhLp1DJOJaUwBuddcQIwNVLrgMyO7wCao9lq5Q",
+      "scope": "The original asks for coexistence. The frozen general-graph formulation strengthens it to every k ≥ 3 and excludes complementary pairs. Limited witnesses and other dependency patterns have separate scope.",
+      "source_statement": "The longer-cycle existence question is in §9, Open Problem 2, p. 32, and is also identified as open in the introduction on p. 5."
+    },
+    "dependencies": "The target imports Mathlib for finite sets, cyclic indexing, real scalars and linear maps. The existing answer is cited separately at the pinned TrureTuring declaration.",
+    "domains": "The finite row and column sets represent [m] and [n] by reindexing with Fin. Edges are finite cell sets and two-half pairs. SOS variables and coefficients range over the reals.",
+    "nonvacuity": "The witness includes at least one 1-edge and at least k distinct nondegenerate 2-edges. The SOS definition requires an attained representation and imposes a lower bound on every competing length.",
+    "preparer": "site-publication-322b3ae2ecf055c0804cad4d888017bfcbb6d2f5",
+    "reviewer": "site-review-8JiihEhLp1DJOJaUwBuddcQIwNVLrgMyO7wCao9lq5Q",
+    "source_sha256": "7be0b90aa6ae9693758f454c75d67bfab1b66742d663b6536ad175b10987db60",
+    "target_digest": "a1ad91b27e697727370bca6397f7a8d9e064db95860f76a49272bf2890a932e3"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Liqun Qi",
+      "Chunfeng Cui",
+      "Yi Xu"
+    ],
+    "locator": "§9, Open Problem 2, “Further weakening of W2”, printed and PDF p. 32.",
+    "path": "README.md",
+    "prior_credit": "Liqun Qi, Chunfeng Cui and Yi Xu posed the longer-cycle question in §9. The TrureTuring formalization at the cited revision proves the positive existence claim for every length at least three in general augmented bipartite graphs.",
+    "revision": "322b3ae2ecf055c0804cad4d888017bfcbb6d2f5",
+    "sha256": "7be0b90aa6ae9693758f454c75d67bfab1b66742d663b6536ad175b10987db60"
+  },
+  "source_digest": "7be0b90aa6ae9693758f454c75d67bfab1b66742d663b6536ad175b10987db60",
+  "sources": {
+    "README.md": {
+      "sha256": "7be0b90aa6ae9693758f454c75d67bfab1b66742d663b6536ad175b10987db60"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen scoped BigOperators\n\n/- Qi, Cui and Xu, arXiv:2607.07071v4, Definitions 1–4 and Open Problem 2. -/\nprivate abbrev Cell (m n : ℕ) := Fin m × Fin n\nprivate abbrev TwoEdge (m n : ℕ) := Cell m n × Cell m n\n\nprivate abbrev Configuration (m n : ℕ) := Finset (Cell m n) × Finset (TwoEdge m n)\n\nprivate def halves {m n : ℕ} (e : TwoEdge m n) : Finset (Cell m n) := {e.1, e.2}\nprivate def opposite {m n : ℕ} (e : TwoEdge m n) : Finset (Cell m n) :=\n  {(e.1.1, e.2.2), (e.2.1, e.1.2)}\nprivate def nondegenerate {m n : ℕ} (e : TwoEdge m n) : Prop :=\n  e.1.1 ≠ e.2.1 ∧ e.1.2 ≠ e.2.2\nprivate def occupied {m n : ℕ} (G : Configuration m n) (c : Cell m n) : Prop :=\n  c ∈ G.1 ∨ ∃ e ∈ G.2, c ∈ halves e\n\nprivate def simplicity {m n : ℕ} (G : Configuration m n) : Prop :=\n  (∀ e ∈ G.2, e.1 ≠ e.2 ∧ Disjoint (halves e) G.1) ∧\n    ∀ e ∈ G.2, ∀ f ∈ G.2, e ≠ f → Disjoint (halves e) (halves f)\n\nprivate def W1 {m n : ℕ} (G : Configuration m n) : Prop :=\n  ∀ i k : Fin m, ∀ j l : Fin n, i ≠ k → j ≠ l →\n    ¬ ((i,j) ∈ G.1 ∧ (i,l) ∈ G.1 ∧ (k,j) ∈ G.1 ∧ (k,l) ∈ G.1)\n\nprivate def complementary {m n : ℕ} (e f : TwoEdge m n) : Prop :=\n  nondegenerate e ∧ nondegenerate f ∧ halves f = opposite e\n\nprivate def dependency {m n : ℕ} (G : Configuration m n) (e f : TwoEdge m n) : Prop :=\n  e ∈ G.2 ∧ f ∈ G.2 ∧ nondegenerate e ∧ nondegenerate f ∧ e ≠ f ∧\n    (∀ c ∈ opposite e, occupied G c) ∧ ∃ c ∈ halves f, c ∈ opposite e\n\nprivate noncomputable def next {k : ℕ} (i : Fin k) : Fin k :=\n  finRotate k i\n\nprivate def hasDependencyCycle {m n : ℕ} (G : Configuration m n) (k : ℕ) : Prop :=\n  2 ≤ k ∧ ∃ e : Fin k → TwoEdge m n, Function.Injective e ∧\n    ∀ i : Fin k, dependency G (e i) (e (next i))\n\nprivate def W2prime {m n : ℕ} (G : Configuration m n) : Prop :=\n  ∀ e ∈ G.2, nondegenerate e → ¬ ∀ c ∈ opposite e, c ∈ G.1\n\nprivate def vertexDisjoint {m n : ℕ} (A B : Finset (Cell m n)) : Prop :=\n  Disjoint (A.image Prod.fst) (B.image Prod.fst) ∧\n    Disjoint (A.image Prod.snd) (B.image Prod.snd)\n\nprivate def oppositeBetween {m n : ℕ} (A B : Finset (Cell m n)) : Finset (Cell m n) :=\n  (A.image Prod.fst).product (B.image Prod.snd) ∪\n    (B.image Prod.fst).product (A.image Prod.snd)\n\nprivate def W3 {m n : ℕ} (G : Configuration m n) : Prop :=\n  (∀ c ∈ G.1, ∀ e ∈ G.2, vertexDisjoint {c} (halves e) →\n    ∃ q ∈ oppositeBetween {c} (halves e), ¬ occupied G q) ∧\n  (∀ e ∈ G.2, ∀ f ∈ G.2, e ≠ f → vertexDisjoint (halves e) (halves f) →\n    ∃ q ∈ oppositeBetween (halves e) (halves f), ¬ occupied G q)\n\nprivate def displayedLength {m n : ℕ} (G : Configuration m n) : ℕ := G.1.card + G.2.card\n\nprivate noncomputable def form {m n : ℕ} (G : Configuration m n) (x : Fin m → ℝ) (y : Fin n → ℝ) : ℝ :=\n  (∑ c ∈ G.1, (x c.1 * y c.2)^2) +\n    ∑ e ∈ G.2, (x e.1.1 * y e.1.2 + x e.2.1 * y e.2.2)^2\n\nprivate def hasSOS {m n : ℕ} (P : (Fin m → ℝ) → (Fin n → ℝ) → ℝ) (r : ℕ) : Prop :=\n  ∃ f : Fin r → ((Fin m → ℝ) →ₗ[ℝ] (Fin n → ℝ) →ₗ[ℝ] ℝ),\n    ∀ (x : Fin m → ℝ) (y : Fin n → ℝ), P x y = ∑ a : Fin r, (f a x y)^2\n\nprivate def irreducible {m n : ℕ} (G : Configuration m n) : Prop :=\n  hasSOS (form G) (displayedLength G) ∧\n    ∀ r : ℕ, hasSOS (form G) r → displayedLength G ≤ r\n\ndef wishpool_target_prop : Prop :=\n  ∀ k : ℕ, 3 ≤ k →\n    ∃ (m n : ℕ) (G : Configuration m n),\n      2 ≤ n ∧ n ≤ m ∧ G.1.Nonempty ∧ simplicity G ∧ W1 G ∧ W2prime G ∧ W3 G ∧\n      (∀ e ∈ G.2, ∀ f ∈ G.2, ¬ complementary e f) ∧\n      hasDependencyCycle G k ∧ irreducible G\n",
+    "state": "preparing",
+    "target_digest": "a1ad91b27e697727370bca6397f7a8d9e064db95860f76a49272bf2890a932e3"
+  },
+  "target_id": "proposition"
+}
